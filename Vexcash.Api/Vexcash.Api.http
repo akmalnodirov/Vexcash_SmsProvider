@@ -1,0 +1,9 @@
+@Vexcash.Api_HostAddress = http://localhost:5118
+
+GET {{Vexcash.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+### Look up an SMS that does not exist
+GET {{Vexcash.Api_HostAddress}}/api/sms/76b5af76-0516-41b3-8be8-0b1d751e63a7
+X-Api-Key: local-development-key
+Accept: application/problem+json

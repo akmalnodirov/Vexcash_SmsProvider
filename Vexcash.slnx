@@ -1,0 +1,8 @@
+<Solution>
+  <Project Path="Vexcash.Api/Vexcash.Api.csproj" />
+  <Project Path="Vexcash.Application/Vexcash.Application.csproj" />
+  <Project Path="Vexcash.Domain/Vexcash.Domain.csproj" />
+  <Project Path="Vexcash.Infrastructure/Vexcash.Infrastructure.csproj" />
+  <Project Path="Vexcash.IntegrationTests/Vexcash.IntegrationTests.csproj" />
+  <Project Path="Vexcash.UnitTests/Vexcash.UnitTests.csproj" />
+</Solution>
