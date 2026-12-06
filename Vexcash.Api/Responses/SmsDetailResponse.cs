@@ -16,4 +16,5 @@ public sealed record SmsDetailsResponse(
     Guid TemplateId,
     string TemplateName,
     string Sender,
-    string Body);
+    string Body,
+    string? ProviderMessageId = null);

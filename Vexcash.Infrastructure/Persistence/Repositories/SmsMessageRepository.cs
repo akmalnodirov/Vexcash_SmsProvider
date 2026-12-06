@@ -36,9 +36,7 @@ public sealed class SmsMessageRepository(ApplicationDbContext dbContext) : ISmsM
 
     public async Task<SmsMessage?> FindForProcessingAsync(Guid smsMessageId, CancellationToken cancellationToken)
     {
-        return await dbContext.SmsMessages
-            .AsTracking()
-            .SingleOrDefaultAsync(message => message.Id == smsMessageId, cancellationToken);
+        return await dbContext.SmsMessages.SingleOrDefaultAsync(message => message.Id == smsMessageId, cancellationToken);
     }
 
     public async Task<List<Guid>> GetRecoveryIdsAsync(CancellationToken cancellationToken)
@@ -48,5 +46,11 @@ public sealed class SmsMessageRepository(ApplicationDbContext dbContext) : ISmsM
                 message.ProcessingStatus == SmsProcessingStatus.Processing || message.ProcessingStatus == SmsProcessingStatus.UnknownOutcome)
             .Select(message => message.Id)
             .ToListAsync(cancellationToken);
+    }
+
+    public Task<SmsMessage?> FindByProviderMessageIdAsync(string provider, string providerMessageId, CancellationToken cancellationToken)
+    {
+        return dbContext.SmsMessages
+            .SingleOrDefaultAsync(message => message.Provider == provider && message.ProviderMessageId == providerMessageId, cancellationToken);
     }
 }

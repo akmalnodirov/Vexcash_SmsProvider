@@ -1,5 +1,6 @@
-﻿using System.Text.Json;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+using System.Text.Json;
 using Vexcash.Application.SmsNotifications;
 using Vexcash.Domain.CreditManagement;
 using Vexcash.Domain.SmsNotifications;
@@ -56,13 +57,21 @@ public sealed class SmsServiceTests
             VALUES ({templateId}, {templateName}, {templateBody}, TRUE, FALSE)
             """);
 
+        using var httpClient = new HttpClient();
+
+        var birdOptions = Options.Create(new BirdOptions
+        {
+            BaseUrl = "https://bird.test/",
+            ApiKey = string.Empty
+        });
+
         var service = new SmsService(
             new SmsMessageRepository(dbContext),
             new CreditLookup(dbContext),
             new SmsTemplateRepository(dbContext),
             new SmsOutbox(dbContext),
             dbContext,
-            new BirdSmsProvider());
+            new BirdSmsProvider(httpClient, birdOptions));
 
         var request = new AcceptSmsRequest(
             credit.Id,
@@ -77,6 +86,11 @@ public sealed class SmsServiceTests
 
         Assert.True(result.IsSuccess);
         var smsId = result.Value;
+
+        var duplicateResult = await service.AcceptAsync(request, sender: "Vexcash", cancellationToken: CancellationToken.None);
+
+        Assert.True(duplicateResult.IsSuccess);
+        Assert.Equal(smsId, duplicateResult.Value);
 
         var message = await dbContext.SmsMessages
             .AsNoTracking()

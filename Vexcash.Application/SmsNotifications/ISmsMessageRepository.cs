@@ -15,4 +15,6 @@ public interface ISmsMessageRepository
     Task<SmsMessage?> FindForProcessingAsync(Guid smsMessageId, CancellationToken cancellationToken);
 
     Task<List<Guid>> GetRecoveryIdsAsync(CancellationToken cancellationToken);
+
+    Task<SmsMessage?> FindByProviderMessageIdAsync(string provider, string providerMessageId, CancellationToken cancellationToken);
 }

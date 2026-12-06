@@ -77,6 +77,7 @@ public sealed class SmsController(
             TemplateId: message.TemplateId,
             TemplateName: message.TemplateName,
             Sender: message.Sender,
-            Body: message.Body));
+            Body: message.Body,
+            ProviderMessageId: message.ProviderMessageId));
     }
 }
