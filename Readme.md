@@ -77,3 +77,5 @@ After delivery, GET /api/sms/{id} shows Delivered.
 Api controllers use x-api-key, it is setup in appsettings.Development.json
 
 I pushed all values including appsettings.Development.json except bird's test api key intentionally for testing purposes
+
+I did not write much tests intentionally, It could take a time.
