@@ -1,0 +1,39 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: vexcash-postgres
+    environment:
+      POSTGRES_DB: vexcash_test
+      POSTGRES_USER: vexcash
+      POSTGRES_PASSWORD: vexcash
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vexcash -d vexcash"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  rabbitmq:
+    image: rabbitmq:4-management
+    container_name: vexcash-rabbitmq
+    hostname: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: vexcash
+      RABBITMQ_DEFAULT_PASS: vexcash
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vexcash -d vexcash_test"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres-data:
+  rabbitmq-data:

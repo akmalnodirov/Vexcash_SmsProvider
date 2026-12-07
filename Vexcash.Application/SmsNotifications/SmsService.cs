@@ -11,7 +11,8 @@ public class SmsService(
     ISmsTemplateRepository smsTemplates,
     ISmsOutbox smsOutbox,
     IUnitOfWork unitOfWork,
-    ISmsProvider smsProvider)
+    ISmsProvider smsProvider,
+    IOutboxSignal outboxSignal)
 {
     public async Task<Result<Guid>> AcceptAsync(AcceptSmsRequest request, string sender, CancellationToken cancellationToken)
     {
@@ -84,6 +85,8 @@ public class SmsService(
         try
         {
             await unitOfWork.SaveChangesAsync(cancellationToken);
+            outboxSignal.Notify();
+
             return Result<Guid>.Success(message.Id);
         }
         catch (SmsIdempotencyKeyAlreadyExistsException)
@@ -109,6 +112,36 @@ public class SmsService(
 
         if (message is null)
             return Result<SmsMessage>.Failure(ErrorCodes.Sms.SmsNotFound);
+
+        return Result<SmsMessage>.Success(message);
+    }
+
+    public async Task<Result<SmsMessage>> ApplyWebhookUpdate(
+        string provider,
+        string providerMessageId,
+        string providerStatus,
+        SmsDeliveryStatus status,
+        DateTime eventTime,
+        CancellationToken ctToken)
+    {
+        var message = await smsMessages.FindByProviderMessageIdAsync(provider, providerMessageId, ctToken);
+
+        if (message is null)
+            return Result<SmsMessage>.Failure(ErrorCodes.Sms.SmsNotFound);
+
+        var updateResult = message.TryUpdateDeliveryStatus(status, providerStatus, eventTime);
+        if (updateResult)
+        {
+            var history = new SmsMessageHistory(
+                smsMessageId: message.Id,
+                eventType: SmsHistoryEventType.MessageCreated,
+                eventTime: DateTime.UtcNow,
+                source: "Api");
+
+            smsMessages.AddHistory(history);
+        }
+
+        await unitOfWork.SaveChangesAsync(ctToken);
 
         return Result<SmsMessage>.Success(message);
     }

@@ -7,7 +7,7 @@ using Vexcash.Domain.SmsNotifications;
 using Vexcash.Infrastructure.Outbox;
 using Vexcash.Infrastructure.Persistence;
 using Vexcash.Infrastructure.Persistence.Repositories;
-using Vexcash.Infrastructure.Providers;
+using Vexcash.Infrastructure.Providers.Bird;
 
 namespace Vexcash.IntegrationTests.SmsNotifications;
 

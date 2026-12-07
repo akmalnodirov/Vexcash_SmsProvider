@@ -45,7 +45,7 @@ if (app.Environment.IsDevelopment())
     var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
 
     await DemoData.SeedSmsTemplatesAsync(dbContext, CancellationToken.None);
-    await DemoData.SeedDemoCreditAsync(dbContext, CancellationToken.None);
+    await DemoData.SeedDemoCustomersAsync(dbContext, CancellationToken.None);
 }
 
 app.UseAuthentication();

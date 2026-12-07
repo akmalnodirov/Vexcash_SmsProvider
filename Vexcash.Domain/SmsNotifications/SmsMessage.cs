@@ -178,10 +178,7 @@ public sealed class SmsMessage : BaseEntity
         return true;
     }
 
-    public bool TryUpdateDeliveryStatus(
-        SmsDeliveryStatus deliveryStatus,
-        string providerStatus,
-        DateTime eventOccuredAt)
+    public bool TryUpdateDeliveryStatus(SmsDeliveryStatus deliveryStatus, string providerStatus, DateTime eventOccuredAt)
     {
         if (ProcessingStatus != SmsProcessingStatus.Submitted)
             return false;

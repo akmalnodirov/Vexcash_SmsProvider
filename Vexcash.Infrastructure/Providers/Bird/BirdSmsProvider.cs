@@ -6,7 +6,7 @@ using System.Text.Json.Nodes;
 using Vexcash.Application.SmsNotifications;
 using Vexcash.Domain.SmsNotifications;
 
-namespace Vexcash.Infrastructure.Providers;
+namespace Vexcash.Infrastructure.Providers.Bird;
 
 public sealed class BirdSmsProvider : ISmsProvider
 {

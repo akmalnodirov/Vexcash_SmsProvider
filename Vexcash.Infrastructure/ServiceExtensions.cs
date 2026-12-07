@@ -9,7 +9,7 @@ using Vexcash.Infrastructure.Messaging;
 using Vexcash.Infrastructure.Outbox;
 using Vexcash.Infrastructure.Persistence;
 using Vexcash.Infrastructure.Persistence.Repositories;
-using Vexcash.Infrastructure.Providers;
+using Vexcash.Infrastructure.Providers.Bird;
 
 namespace Vexcash.Infrastructure;
 
@@ -43,6 +43,7 @@ public static class ServiceExtensions
 
         services.AddScoped<OutboxPublisher>();
         services.AddHostedService<OutboxWorker>();
+        services.AddHostedService<SmsConsumer>();
 
         services.Configure<BirdOptions>(configuration.GetRequiredSection("Bird"));
         services.AddHttpClient<ISmsProvider, BirdSmsProvider>();

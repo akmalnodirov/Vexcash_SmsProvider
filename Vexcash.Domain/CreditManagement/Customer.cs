@@ -39,38 +39,4 @@ public sealed class Customer : BaseEntity
         var customer = new Customer(trimmedName, phoneNumber);
         return Result<Customer>.Success(customer);
     }
-
-    public Result Rename(string? name)
-    {
-        string trimmedName = (name ?? string.Empty).Trim();
-
-        if (!IsValidName(trimmedName))
-        {
-            return Result.Failure(ErrorCodes.Customer.InvalidName);
-        }
-
-        Name = trimmedName;
-        return Result.Success();
-    }
-
-    private static bool IsValidName(string trimmedName)
-    {
-        const int maxNameLength = 200;
-        return trimmedName.Length >= 1 && trimmedName.Length <= maxNameLength;
-    }
-
-    public void ChangePhoneNumber(PhoneNumber phoneNumber)
-    {
-        ArgumentNullException.ThrowIfNull(phoneNumber);
-        PhoneNumber = phoneNumber;
-    }
-
-    public void SoftDelete(DateTime deletedAtUtc)
-    {
-        if (IsDeleted)
-            return;
-
-        IsDeleted = true;
-        DeletedAt = deletedAtUtc;
-    }
 }

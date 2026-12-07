@@ -2,8 +2,7 @@
 using System.Net;
 using System.Text;
 using Vexcash.Application.SmsNotifications;
-using Vexcash.Infrastructure.Providers;
-using Xunit;
+using Vexcash.Infrastructure.Providers.Bird;
 
 namespace Vexcash.IntegrationTests.Providers;
 

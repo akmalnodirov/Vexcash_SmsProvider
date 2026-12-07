@@ -326,7 +326,7 @@ namespace Vexcash.Infrastructure.Persistence.Migrations
                         .IsUnique()
                         .HasDatabaseName("ux_sms_templates_normalized_name");
 
-                    b.ToTable("SmsTemplate", t =>
+                    b.ToTable("SmsTemplates", t =>
                         {
                             t.HasCheckConstraint("ck_sms_templates_body", "btrim(\"Body\") <> ''");
 

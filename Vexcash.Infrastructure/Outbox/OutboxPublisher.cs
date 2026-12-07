@@ -1,5 +1,4 @@
-﻿using Microsoft.Extensions.DependencyInjection;
-using RabbitMQ.Client;
+﻿using RabbitMQ.Client;
 using Vexcash.Infrastructure.Messaging;
 using Vexcash.Infrastructure.Persistence;
 using Vexcash.Infrastructure.Persistence.Repositories;

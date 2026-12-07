@@ -1,9 +1,59 @@
-@Vexcash.Api_HostAddress = http://localhost:5118
+@host = http://localhost:5118
+@apiKey = my-strong-key-here-nobody-can-hack-it
+@birdApiKey = bk_eu1_your_real_key
 
-GET {{Vexcash.Api_HostAddress}}/weatherforecast/
+### 1. Look up the demo credit by its number
+GET {{host}}/api/credits/lookup?creditNumber=000123
+X-Api-Key: {{apiKey}}
 Accept: application/json
 
-### Look up an SMS that does not exist
-GET {{Vexcash.Api_HostAddress}}/api/sms/76b5af76-0516-41b3-8be8-0b1d751e63a7
-X-Api-Key: local-development-key
+### 2. Send the payment reminder (paste the creditId from request 1)
+POST {{host}}/api/sms
+X-Api-Key: {{apiKey}}
+Idempotency-Key: real-test-3
+Content-Type: application/json
+
+{
+  "creditId": "1dee5e0a-3277-4b6d-8e27-f13126da473b",
+  "templateId": "00000000-0000-0000-0000-000000000001"
+}
+
+### 3. Check the SMS status (paste the id from request 2)
+GET {{host}}/api/sms/ab2173f6-edab-433c-911b-619e1842b66a
+X-Api-Key: {{apiKey}}
+Accept: application/json
+
+### 4. Idempotency: same key, same body -> same id, no second SMS
+POST {{host}}/api/sms
+X-Api-Key: {{apiKey}}
+Idempotency-Key: real-test-1
+Content-Type: application/json
+
+{
+  "creditId": "44b3dc55-ea5c-47dc-bbfd-419c19154e0c",
+  "templateId": "00000000-0000-0000-0000-000000000001"
+}
+
+### 5. Idempotency conflict: same key, different template -> 409
+POST {{host}}/api/sms
+X-Api-Key: {{apiKey}}
+Idempotency-Key: real-test-1
+Content-Type: application/json
+
+{
+  "creditId": "44b3dc55-ea5c-47dc-bbfd-419c19154e0c",
+  "templateId": "00000000-0000-0000-0000-000000000002"
+}
+
+### 6. Unknown SMS -> 404
+GET {{host}}/api/sms/76b5af76-0516-41b3-8be8-0b1d751e63a7
+X-Api-Key: {{apiKey}}
 Accept: application/problem+json
+
+
+  ### 7. Bird direct test (shows Bird's full error list)
+POST https://eu1.platform.bird.com/v1/sms/messages
+Authorization: Bearer {{birdApiKey}}
+Content-Type: application/json
+
+{"from":"Vexcash","to":"+998931880416","text":"Test from Vexcash","category":"transactional","reference":"test-1"}

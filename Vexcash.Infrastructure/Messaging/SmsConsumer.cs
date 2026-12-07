@@ -12,6 +12,30 @@ public sealed class SmsConsumer(
     ConnectionFactory connectionFactory,
     ILogger<SmsConsumer> logger) : BackgroundService
 {
+
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        var reconnectDelay = TimeSpan.FromSeconds(5);
+
+        while (!stoppingToken.IsCancellationRequested)
+        {
+            try
+            {
+                await RunSessionAsync(stoppingToken);
+            }
+            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+            {
+                return;
+            }
+            catch (Exception ex)
+            {
+                logger.LogWarning(ex, "SMS consumer session failed.");
+            }
+
+            await Task.Delay(reconnectDelay, stoppingToken);
+        }
+    }
+
     private async Task HandleDeliveryAsync(IChannel channel, BasicDeliverEventArgs delivery, CancellationToken cancellationToken)
     {
         var smsMessageId = SmsMessaging.ReadSmsMessageId(delivery.Body);
@@ -64,6 +88,7 @@ public sealed class SmsConsumer(
         await using var channel = await connection.CreateChannelAsync(cancellationToken: cancellationToken);
 
         await SmsMessaging.EnsureQueuesExistAsync(channel, cancellationToken);
+        await RecoverMessagesAsync(cancellationToken);
 
         var sessionEnded = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
@@ -83,29 +108,6 @@ public sealed class SmsConsumer(
         await sessionEnded.Task.WaitAsync(cancellationToken);
     }
 
-    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
-    {
-        var reconnectDelay = TimeSpan.FromSeconds(5);
-
-        while (!stoppingToken.IsCancellationRequested)
-        {
-            try
-            {
-                await RunSessionAsync(stoppingToken);
-            }
-            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
-            {
-                return;
-            }
-            catch (Exception ex)
-            {
-                logger.LogWarning(ex, "SMS consumer session failed.");
-            }
-
-            await Task.Delay(reconnectDelay, stoppingToken);
-        }
-    }
-
     private async Task RecoverMessagesAsync(CancellationToken cancellationToken)
     {
         List<Guid> messageIds;
@@ -120,9 +122,20 @@ public sealed class SmsConsumer(
         {
             cancellationToken.ThrowIfCancellationRequested();
 
-            await using var scope = scopeFactory.CreateAsyncScope();
-            var processor = scope.ServiceProvider.GetRequiredService<SmsProcessor>();
-            await processor.RecoverAsync(messageId, cancellationToken);
+            try
+            {
+                await using var scope = scopeFactory.CreateAsyncScope();
+                var processor = scope.ServiceProvider.GetRequiredService<SmsProcessor>();
+                await processor.RecoverAsync(messageId, cancellationToken);
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                logger.LogWarning(ex, "Recovery failed for SMS {SmsMessageId}.", messageId);
+            }
         }
     }
 }

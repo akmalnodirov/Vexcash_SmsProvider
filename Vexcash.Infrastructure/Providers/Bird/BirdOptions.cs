@@ -1,4 +1,4 @@
-﻿namespace Vexcash.Infrastructure.Providers;
+﻿namespace Vexcash.Infrastructure.Providers.Bird;
 
 public class BirdOptions
 {

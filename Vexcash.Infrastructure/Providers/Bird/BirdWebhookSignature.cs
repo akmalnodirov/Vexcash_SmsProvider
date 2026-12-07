@@ -1,8 +1,7 @@
-﻿using System.Globalization;
-using System.Security.Cryptography;
+﻿using System.Security.Cryptography;
 using System.Text;
 
-namespace Vexcash.Infrastructure.Providers;
+namespace Vexcash.Infrastructure.Providers.Bird;
 
 public static class BirdWebhookSignature
 {
